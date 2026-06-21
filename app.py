@@ -223,6 +223,42 @@ def concat():
     })
 
 
+@app.route('/export-region', methods=['POST'])
+def export_region():
+    data = request.json
+    file_id = data['id']
+    start = float(data['start']) * 1000
+    end = float(data['end']) * 1000
+    fmt = data.get('format', 'wav')
+    bitrate = data.get('bitrate', '192k')
+
+    audio = AudioSegment.from_file(get_temp_path(f'{file_id}.wav'))
+    trimmed = audio[int(start):int(end)]
+
+    buf = io.BytesIO()
+    export_ext = fmt.lower()
+
+    if export_ext == 'mp3':
+        trimmed.export(buf, format='mp3', bitrate=bitrate)
+        mime = 'audio/mpeg'
+        ext = 'mp3'
+    elif export_ext == 'ogg':
+        trimmed.export(buf, format='ogg', bitrate=bitrate)
+        mime = 'audio/ogg'
+        ext = 'ogg'
+    elif export_ext == 'flac':
+        trimmed.export(buf, format='flac')
+        mime = 'audio/flac'
+        ext = 'flac'
+    else:
+        trimmed.export(buf, format='wav')
+        mime = 'audio/wav'
+        ext = 'wav'
+
+    buf.seek(0)
+    return send_file(buf, mimetype=mime, as_attachment=True, download_name=f'region_export.{ext}')
+
+
 @app.route('/export', methods=['POST'])
 def export_audio():
     data = request.json

@@ -266,7 +266,7 @@ function drawRegion() {
     overlay.style.width = width + 'px';
 }
 
-// --- Trim ---
+// --- Trim / Export Region ---
 $('#btn-trim').addEventListener('click', async () => {
     if (regionStart === null || regionEnd === null) {
         alert('Chọn vùng bằng nút [ và ] trước khi cắt');
@@ -291,6 +291,33 @@ $('#btn-trim').addEventListener('click', async () => {
         drawWaveform();
         drawRegion();
     } catch (err) { alert('Error: ' + err.message); }
+    showLoading(false);
+});
+
+$('#btn-export-region').addEventListener('click', async () => {
+    if (regionStart === null || regionEnd === null) {
+        alert('Chọn vùng bằng nút [ và ] trước khi xuất');
+        return;
+    }
+    const a = Math.min(regionStart, regionEnd);
+    const b = Math.max(regionStart, regionEnd);
+    showLoading(true);
+    try {
+        const fmt = $('#export-format').value;
+        const bitrate = $('#export-bitrate').value;
+        const res = await fetch('/export-region', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: currentId, start: a, end: b, format: fmt, bitrate })
+        });
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const aEl = document.createElement('a');
+        aEl.href = url;
+        aEl.download = `region_export.${fmt}`;
+        aEl.click();
+        URL.revokeObjectURL(url);
+    } catch (err) { alert('Export region failed: ' + err.message); }
     showLoading(false);
 });
 
