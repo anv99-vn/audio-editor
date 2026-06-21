@@ -21,6 +21,7 @@ const uploadZone = $('#upload-zone');
 const fileInput = $('#file-input');
 
 uploadZone.addEventListener('click', () => fileInput.click());
+$('label[for="file-input"]').addEventListener('click', e => e.stopPropagation());
 uploadZone.addEventListener('dragover', e => { e.preventDefault(); uploadZone.classList.add('dragover'); });
 uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('dragover'));
 uploadZone.addEventListener('drop', e => {
