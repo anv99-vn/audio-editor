@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Audio Editor</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="app">
+        <header>
+            <h1>🎵 Audio Editor</h1>
+            <div id="file-info" class="hidden">
+                <span id="info-name"></span>
+                <span id="info-detail"></span>
+            </div>
+        </header>
+
+        <div id="upload-zone">
+            <div class="upload-inner">
+                <div class="upload-icon">📂</div>
+                <p>Kéo thả file audio vào đây</p>
+                <p class="sub">hoặc</p>
+                <label class="btn btn-primary" for="file-input">Chọn file</label>
+                <input type="file" id="file-input" accept="audio/*" hidden>
+                <p class="sub">MP3, WAV, OGG, FLAC, AAC, M4A, WMA</p>
+            </div>
+        </div>
+
+        <div id="editor" class="hidden">
+            <div class="waveform-container">
+                <canvas id="waveform"></canvas>
+                <div id="playhead"></div>
+                <div id="region-overlay"></div>
+            </div>
+
+            <div class="time-bar">
+                <span id="current-time">0:00.000</span>
+                <span id="duration">0:00.000</span>
+            </div>
+
+            <div class="controls">
+                <button id="btn-play" class="btn" title="Play">▶</button>
+                <button id="btn-pause" class="btn hidden" title="Pause">⏸</button>
+                <button id="btn-stop" class="btn" title="Stop">⏹</button>
+                <button id="btn-rewind" class="btn" title="Rewind 5s">⏪</button>
+                <button id="btn-forward" class="btn" title="Forward 5s">⏩</button>
+                <div class="divider"></div>
+                <button id="btn-set-start" class="btn btn-sm" title="Set vùng bắt đầu">[</button>
+                <button id="btn-set-end" class="btn btn-sm" title="Set vùng kết thúc">]</button>
+                <button id="btn-trim" class="btn btn-accent" title="Cắt vùng chọn">✂ Cắt</button>
+                <div class="divider"></div>
+                <button id="btn-undo" class="btn btn-sm" title="Hoàn tác">↩</button>
+            </div>
+
+            <div class="effects-panel">
+                <div class="effect-group">
+                    <label>Volume</label>
+                    <input type="range" id="volume-slider" min="-30" max="30" value="0" step="1">
+                    <span id="volume-val">0 dB</span>
+                    <button id="btn-volume-apply" class="btn btn-sm">Áp dụng</button>
+                </div>
+                <div class="effect-group">
+                    <label>Speed</label>
+                    <input type="range" id="speed-slider" min="0.25" max="4" value="1" step="0.05">
+                    <span id="speed-val">1.0x</span>
+                    <button id="btn-speed-apply" class="btn btn-sm">Áp dụng</button>
+                </div>
+                <div class="effect-group">
+                    <label>Fade In (s)</label>
+                    <input type="range" id="fade-in-slider" min="0" max="10" value="0" step="0.1">
+                    <span id="fade-in-val">0s</span>
+                </div>
+                <div class="effect-group">
+                    <label>Fade Out (s)</label>
+                    <input type="range" id="fade-out-slider" min="0" max="10" value="0" step="0.1">
+                    <span id="fade-out-val">0s</span>
+                    <button id="btn-fade-apply" class="btn btn-sm">Áp dụng</button>
+                </div>
+                <div class="effect-group">
+                    <button id="btn-normalize" class="btn btn-sm">📊 Normalize</button>
+                    <button id="btn-reverse" class="btn btn-sm">🔄 Reverse</button>
+                </div>
+            </div>
+
+            <div class="export-panel">
+                <div class="export-row">
+                    <select id="export-format">
+                        <option value="wav">WAV</option>
+                        <option value="mp3">MP3</option>
+                        <option value="ogg">OGG</option>
+                        <option value="flac">FLAC</option>
+                    </select>
+                    <select id="export-bitrate" class="hidden">
+                        <option value="128k">128 kbps</option>
+                        <option value="192k" selected>192 kbps</option>
+                        <option value="256k">256 kbps</option>
+                        <option value="320k">320 kbps</option>
+                    </select>
+                    <button id="btn-export" class="btn btn-primary">📥 Xuất file</button>
+                </div>
+            </div>
+
+            <div id="loading" class="hidden">
+                <div class="spinner"></div>
+                <span>Đang xử lý...</span>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
