@@ -10,6 +10,8 @@ let history = [];
 
 let regionStart = null;
 let regionEnd = null;
+let isDragging = false;
+let wasPlaying = false;
 
 const $ = s => document.querySelector(s);
 const $$ = s => document.querySelectorAll(s);
@@ -84,25 +86,36 @@ function play() {
     sourceNode = audioContext.createBufferSource();
     sourceNode.buffer = audioBuffer;
     sourceNode.connect(audioContext.destination);
-    sourceNode.onended = () => { if (isPlaying) { isPlaying = false; updatePlayBtn(); } };
-    sourceNode.start(0, pauseOffset);
+    const remaining = audioBuffer.duration - pauseOffset;
+    sourceNode.start(0, pauseOffset, remaining);
     playStartTime = audioContext.currentTime - pauseOffset;
     isPlaying = true;
+    sourceNode.onended = () => {
+        if (isPlaying) {
+            isPlaying = false;
+            updatePlayBtn();
+            updatePlayhead(1);
+            $('#current-time').textContent = formatTime(audioBuffer.duration);
+            pauseOffset = 0;
+        }
+    };
     updatePlayBtn();
     animate();
 }
 
 function pause() {
     if (!isPlaying) return;
+    isPlaying = false;
     pauseOffset = audioContext.currentTime - playStartTime;
     sourceNode.stop();
-    isPlaying = false;
     updatePlayBtn();
 }
 
 function stop() {
-    if (sourceNode && isPlaying) sourceNode.stop();
-    isPlaying = false;
+    if (sourceNode && isPlaying) {
+        isPlaying = false;
+        sourceNode.stop();
+    }
     pauseOffset = 0;
     updatePlayBtn();
     updatePlayhead(0);
@@ -113,7 +126,7 @@ function seek(delta) {
     if (!audioBuffer) return;
     const cur = isPlaying ? audioContext.currentTime - playStartTime : pauseOffset;
     const newTime = Math.max(0, Math.min(audioBuffer.duration, cur + delta));
-    if (isPlaying) { sourceNode.stop(); isPlaying = false; }
+    if (isPlaying) { isPlaying = false; sourceNode.stop(); }
     pauseOffset = newTime;
     play();
 }
@@ -191,15 +204,34 @@ function drawWaveform() {
     ctx.stroke();
 }
 
-$('#waveform').addEventListener('click', e => {
+$('#waveform').addEventListener('mousedown', e => {
     if (!audioBuffer) return;
+    isDragging = true;
+    wasPlaying = isPlaying;
     const rect = e.target.getBoundingClientRect();
-    const pct = (e.clientX - rect.left) / rect.width;
+    let pct = (e.clientX - rect.left) / rect.width;
+    pct = Math.max(0, Math.min(1, pct));
     const time = pct * audioBuffer.duration;
-    if (isPlaying) { sourceNode.stop(); isPlaying = false; }
+    if (isPlaying) { isPlaying = false; sourceNode.stop(); }
     pauseOffset = time;
     updatePlayhead(pct);
     $('#current-time').textContent = formatTime(time);
+});
+
+document.addEventListener('mousemove', e => {
+    if (!isDragging) return;
+    const rect = $('#waveform').getBoundingClientRect();
+    let pct = (e.clientX - rect.left) / rect.width;
+    pct = Math.max(0, Math.min(1, pct));
+    const time = pct * audioBuffer.duration;
+    updatePlayhead(pct);
+    $('#current-time').textContent = formatTime(time);
+});
+
+document.addEventListener('mouseup', () => {
+    if (!isDragging) return;
+    isDragging = false;
+    if (wasPlaying) play();
 });
 
 // --- Region ---
